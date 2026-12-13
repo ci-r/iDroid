@@ -1,0 +1,29 @@
+name: Adreno 725 driver experiment
+on:
+  push:
+    branches: [adreno725-mesa-probe]
+permissions:
+  contents: read
+jobs:
+  driver:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Turnip for Android
+        shell: bash
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bison flex glslang-tools ninja-build
+          python3 -m venv "$RUNNER_TEMP/mesa-build"
+          source "$RUNNER_TEMP/mesa-build/bin/activate"
+          pip install meson mako packaging pyyaml
+          export ANDROID_NDK="$ANDROID_HOME/ndk/29.0.14206865"
+          if [[ ! -d "$ANDROID_NDK" ]]; then sdkmanager 'ndk;29.0.14206865'; fi
+          scripts/gpu-sources.sh mesa libadrenotools
+          scripts/build-gpu.sh driver
+      - uses: actions/upload-artifact@v4
+        with:
+          name: turnip-adreno725-probe
+          path: build/gpu/driver/libvulkan_freedreno.so
+          if-no-files-found: error
