@@ -284,7 +284,7 @@ class GpuPerf {
   static bool is_frame_thread(const std::string& comm) {
     const auto kind = FrameHint::classify_comm(comm.c_str());
     return kind == FrameHint::ThreadKind::kWindow || kind == FrameHint::ThreadKind::kFrame ||
-           kind == FrameHint::ThreadKind::kVgpu || comm.starts_with("gpu-client-");
+           kind == FrameHint::ThreadKind::kVgpu || comm.compare(0, 11, "gpu-client-") == 0;
   }
 
   const GpuPlan& plan() const { return plan_; }
